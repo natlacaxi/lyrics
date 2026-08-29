@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convertisseur de paroles — Cosmic Frequency</title>
+<style>
+  :root {
+    --c1: #a78bfa;
+    --c2: #f472b6;
+    --bg-deep: #08080d;
+    --panel: #14101f;
+    --border: rgba(255,255,255,0.1);
+    --text: #f1f5f9;
+    --muted: rgba(241,245,249,0.45);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(ellipse at 25% 20%, #1a0828 0%, #0d0614 45%, #08080d 100%);
+    color: var(--text);
+  }
+
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.2rem;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: 'Syne', 'DM Sans', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 1.4rem 1.4rem 1.6rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    margin-bottom: 1.1rem;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  input[type="text"]:focus {
+    outline: none;
+    border-color: rgba(167,139,250,0.55);
+    background: rgba(167,139,250,0.06);
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 260px;
+    padding: 0.9rem;
+    border-radius: 14px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', 'Courier New', monospace;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    resize: vertical;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: rgba(167,139,250,0.55);
+  }
+
+  textarea#output {
+    background: rgba(0,0,0,0.4);
+    color: #b9f5c9;
+    min-height: 160px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 0.7rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 100px;
+    padding: 0.75rem 1.4rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+  }
+
+  button:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    color: #fff;
+    box-shadow: 0 4px 22px rgba(167,139,250,0.4);
+  }
+
+  .btn-primary:hover { box-shadow: 0 6px 28px rgba(167,139,250,0.55); }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover { background: rgba(255,255,255,0.12); }
+
+  .btn-copy {
+    background: rgba(52,211,153,0.12);
+    border: 1px solid rgba(52,211,153,0.35);
+    color: #6ee7b7;
+  }
+
+  .btn-copy:hover { background: rgba(52,211,153,0.2); }
+
+  .btn-copy.copied {
+    background: rgba(52,211,153,0.28);
+    color: #d1fae5;
+  }
+
+  .output-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+
+  .output-head label { margin: 0; }
+
+  .hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.7rem;
+    line-height: 1.5;
+  }
+
+  .hint b { color: rgba(255,255,255,0.75); }
+
+  .stat {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    padding: 0.25rem 0.65rem;
+    border-radius: 100px;
+  }
+
+  .stat b { color: var(--text); }
+
+  .preview-box {
+    margin-top: 1.4rem;
+    padding: 1.1rem 1.3rem 1.3rem;
+    border-radius: 18px;
+    background: #14101f;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .preview-header {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-bottom: 0.2rem;
+  }
+
+  .preview-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 0.7rem;
+  }
+
+  .preview-text {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.82);
+  }
+
+  .preview-more {
+    font-weight: 800;
+    color: var(--text);
+    cursor: default;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo-badge">🎵 Cosmic Frequency</div>
+    <h1>Convertisseur de paroles</h1>
+    <p>Colle les paroles telles quelles (avec les retours à la ligne normaux) — l'outil génère directement le format prêt à coller dans <code>LYRICS_DB</code> / le champ <code>lyrics:</code> du site, sans jamais casser le code.</p>
+  </header>
+
+  <div class="grid">
+    <div class="panel">
+      <label for="title">Nom du titre (optionnel, pour la prévisualisation)</label>
+      <input type="text" id="title" placeholder="Ex: ABCDEFU">
+
+      <label for="input">Colle les paroles ici</label>
+      <textarea id="input" placeholder="Colle les paroles ligne par ligne, comme dans un fichier texte normal..."></textarea>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="convert()">⚡ Convertir</button>
+        <button class="btn-secondary" onclick="clearAll()">Effacer</button>
+        <span class="stat" id="lineCount">0 ligne</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="output-head">
+        <label for="output" style="margin-bottom:0;">Code prêt à coller</label>
+        <button class="btn-copy" id="copyBtn" onclick="copyOutput()">📋 Copier</button>
+      </div>
+      <textarea id="output" readonly placeholder='lyrics: "..."'></textarea>
+      <p class="hint">Remplace juste la ligne <b>lyrics: "..."</b> existante du titre concerné dans le fichier du site. Ne coupe jamais la ligne générée — elle doit rester d'un seul bloc.</p>
+
+      <div class="preview-box" id="previewBox" style="display:none;">
+        <div class="preview-header">Paroles</div>
+        <div class="preview-sub" id="previewTitle">—</div>
+        <div class="preview-text" id="previewText"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Le texte est automatiquement nettoyé : lignes vides supprimées, guillemets et antislashs échappés pour rester compatible avec le code JavaScript du site.</footer>
+</div>
+
+<script>
+function escapeForJs(str) {
+  return str
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"');
+}
+
+function getLines() {
+  const raw = document.getElementById('input').value;
+  // On garde CHAQUE saut de ligne, y compris les lignes vides (double saut = paragraphe)
+  let lines = raw.replace(/\r\n/g, '\n').split('\n').map(l => l.trimEnd());
+  // On ne retire que les lignes vides tout au début et tout à la fin (pas celles au milieu)
+  while (lines.length && lines[0] === '') lines.shift();
+  while (lines.length && lines[lines.length - 1] === '') lines.pop();
+  return lines;
+}
+
+document.getElementById('input').addEventListener('input', () => {
+  const lines = getLines();
+  const nonEmpty = lines.filter(l => l !== '').length;
+  document.getElementById('lineCount').textContent = nonEmpty + (nonEmpty > 1 ? ' lignes' : ' ligne');
+});
+
+function convert() {
+  const lines = getLines();
+  const title = document.getElementById('title').value.trim();
+
+  if (!lines.length) {
+    document.getElementById('output').value = '';
+    document.getElementById('previewBox').style.display = 'none';
+    return;
+  }
+
+  const joined = lines.map(escapeForJs).join('<br>');
+  const code = `lyrics: "${joined}"`;
+  document.getElementById('output').value = code;
+
+  // Aperçu façon carte "Paroles" du site
+  const maxLines = 6;
+  let previewHtml;
+  if (lines.length > maxLines) {
+    const visible = lines.slice(0, maxLines);
+    const last = visible.pop();
+    previewHtml = visible.map(l => l.replace(/</g,'&lt;')).join('<br>') + '<br>' +
+      last.replace(/</g,'&lt;') + '… <span class="preview-more">Afficher plus</span>';
+  } else {
+    previewHtml = lines.map(l => l.replace(/</g,'&lt;')).join('<br>');
+  }
+
+  document.getElementById('previewTitle').textContent = title || '—';
+  document.getElementById('previewText').innerHTML = previewHtml;
+  document.getElementById('previewBox').style.display = 'block';
+}
+
+function clearAll() {
+  document.getElementById('input').value = '';
+  document.getElementById('title').value = '';
+  document.getElementById('output').value = '';
+  document.getElementById('lineCount').textContent = '0 ligne';
+  document.getElementById('previewBox').style.display = 'none';
+}
+
+function copyOutput() {
+  const out = document.getElementById('output');
+  if (!out.value) return;
+  out.select();
+  out.setSelectionRange(0, 99999);
+  navigator.clipboard?.writeText(out.value).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const original = btn.textContent;
+    btn.textContent = '✅ Copié !';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = original;
+      btn.classList.remove('copied');
+    }, 1500);
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>
